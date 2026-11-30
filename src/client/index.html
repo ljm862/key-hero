@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+
+    <h1>Game Server Test</h1>
+
+    <div id="status">Disconnected</div>
+
+    <input id="message" placeholder="Enter message" />
+    <button onclick="sendMessage()">Send</button>
+
+    <pre id="output"></pre>
+
+    <!-- Yeah I've no idea what I'm doing. Random html/js page. -->
+
+    <script>
+        let socket;
+
+        function connect() {
+            socket = new WebSocket(
+                "ws://localhost:5096/connect"
+            );
+
+            socket.onopen = () => {
+                document.getElementById("status")
+                    .textContent = "Connected!";
+            };
+
+            socket.onmessage = (event) => {
+                console.log("Server says:", event.data);
+
+                document.getElementById("output")
+                    .textContent += event.data + "\n";
+            };
+
+            socket.onclose = () => {
+                document.getElementById("status")
+                    .textContent = "Disconnected";
+            };
+
+            socket.onerror = (error) => {
+                console.error("WebSocket error:", error);
+            };
+        }
+
+        function sendMessage() {
+            if (socket.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            const message = document.getElementById("message").value;
+
+            socket.send(message);
+        }
+
+        connect();
+    </script>
+
+</body>
+</html>
