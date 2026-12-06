@@ -26,7 +26,7 @@ public class WebSocketHandler
 
         using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
 
-        var channel = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true });
+        var channel = Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true });
         var client = new ClientConnection(Guid.NewGuid(), context.Connection.Id, channel);
         var sendTask = SendLoopAsync(webSocket, channel.Reader, context.RequestAborted);
         try
@@ -35,7 +35,7 @@ public class WebSocketHandler
             Console.WriteLine($"Client Connected: {context.Connection.Id}");
 
             _sender.TrySend(client.SessionId,
-                $"You are connection [{ConnectionManager.Instance.GetConnectionCount()}].");
+                Encoding.UTF8.GetBytes($"You are connection [{ConnectionManager.Instance.GetConnectionCount()}]."));
 
             var buffer = new byte[1024];
             while (webSocket.State == WebSocketState.Open)
@@ -85,10 +85,10 @@ public class WebSocketHandler
         }
     }
 
-    public async Task SendLoopAsync(WebSocket socket, ChannelReader<string> reader, CancellationToken ct)
+    public async Task SendLoopAsync(WebSocket socket, ChannelReader<byte[]> reader, CancellationToken ct)
     {
         while (await reader.WaitToReadAsync(ct))
         while (reader.TryRead(out var message))
-            await socket.SendAsync(Encoding.UTF8.GetBytes(message), WebSocketMessageType.Text, true, ct);
+            await socket.SendAsync(message, WebSocketMessageType.Text, true, ct);
     }
 }

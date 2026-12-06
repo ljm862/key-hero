@@ -1,20 +1,25 @@
 ﻿using System.Diagnostics;
+using System.Text;
 using System.Threading.Channels;
+using Google.Protobuf;
 using KeyHero.Server;
 
 namespace KeyHero.Game;
 
 public class GameLoop : BackgroundService
 {
-    private readonly ChannelReader<string> _reader;
+    private readonly ChannelReader<byte[]> _reader;
     private readonly ISocketSender _sender;
+    
+    private readonly LobbyStarter _lobby;
     
     private const double TICK_RATE_MILLIS = 1000/1f;
 
-    public GameLoop(ChannelReader<string> reader, ISocketSender sender)
+    public GameLoop(ChannelReader<byte[]> reader, ISocketSender sender)
     {
         _reader = reader;
         _sender = sender;
+        _lobby = new LobbyStarter();
     }
     
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -34,9 +39,21 @@ public class GameLoop : BackgroundService
         }
     }
 
-    private void Process(string input)
+    private void Process(byte[] input)
     {
-        Console.WriteLine($"Msg: {input}");
-        _sender.Broadcast($"Server Received: {input}");
+        var msg = Encoding.UTF8.GetString(input);
+        if (msg == "start")
+        {
+            var level = _lobby.StartGame();
+            _sender.Broadcast("Starting level");
+
+            var messageProto = level.ToProto();
+
+            // Probably preallocate some message buffers and use those at some point
+            _sender.Broadcast(messageProto.ToByteArray());
+        }
+
+        Console.WriteLine($"Msg: {msg}");
+        _sender.Broadcast($"Server Received: {msg}");
     }
 }

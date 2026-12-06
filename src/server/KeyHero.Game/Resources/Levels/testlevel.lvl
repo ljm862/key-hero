@@ -1,0 +1,14 @@
+﻿# Song Id | Song Name | Song length | 
+# File is in the format of <TimeOfNote>,<InputType>
+# For example, 123,2 means 123ms from start of song we expect input of type 2. 
+
+1 | TestSong | 2500
+
+# NOTES START
+
+10, 1
+1050, 2
+1500, 3
+2500, 4
+
+# NOTES END 

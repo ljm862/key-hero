@@ -12,6 +12,7 @@
 
     <input id="message" placeholder="Enter message" />
     <button onclick="sendMessage()">Send</button>
+	<button onclick="startGame()">Start</button>
 
     <pre id="output"></pre>
 
@@ -56,6 +57,14 @@
 
             socket.send(message);
         }
+		
+		function startGame() {
+			if (socket.readyState !== WebSocket.OPEN) {
+				return;
+			}
+			
+			socket.send("start");
+		}
 
         connect();
     </script>

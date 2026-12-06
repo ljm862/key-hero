@@ -2,9 +2,9 @@
 
 namespace KeyHero.Server;
 
-public record ClientConnection(Guid SessionId, string ConnectionId, Channel<string> Outbound)
+public record ClientConnection(Guid SessionId, string ConnectionId, Channel<byte[]> Outbound)
 {
     public Guid SessionId = SessionId;
     public string ConnectionId = ConnectionId;
-    public readonly Channel<string> Outbound = Outbound;
+    public readonly Channel<byte[]> Outbound = Outbound;
 }

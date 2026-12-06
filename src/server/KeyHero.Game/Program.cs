@@ -8,7 +8,7 @@ builder.Services
     .AddTransient<WebSocketHandler>(); // Creates a new one every connection. Needs to be managed eventually.
 
 
-var inputs = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true });
+var inputs = Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true });
 
 builder.Services.AddSingleton(inputs.Writer);
 builder.Services.AddSingleton(inputs.Reader);

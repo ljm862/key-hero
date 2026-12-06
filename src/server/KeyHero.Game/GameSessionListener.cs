@@ -6,9 +6,9 @@ namespace KeyHero.Game;
 
 public class GameSessionListener : ISocketSessionListener
 {
-    private readonly ChannelWriter<string> _sink;
+    private readonly ChannelWriter<byte[]> _sink;
 
-    public GameSessionListener(ChannelWriter<string> sink)
+    public GameSessionListener(ChannelWriter<byte[]> sink)
     {
         _sink = sink;
     }
@@ -21,8 +21,7 @@ public class GameSessionListener : ISocketSessionListener
 
     public Task OnMessageAsync(ClientConnection session, ReadOnlyMemory<byte> payload, CancellationToken ct)
     {
-        var message = Encoding.UTF8.GetString(payload.Span);
-        _sink.TryWrite(message);
+        _sink.TryWrite(payload.ToArray());
         return Task.CompletedTask;
     }
 
