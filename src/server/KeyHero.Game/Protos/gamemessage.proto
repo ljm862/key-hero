@@ -1,0 +1,22 @@
+﻿syntax = "proto3";
+
+import "level.proto";
+
+option csharp_namespace = "KeyHero.Proto";
+
+message GameMessage {
+  oneof payload {
+    StartGameRequest start_game = 1;
+    LevelInfo level_info = 2;
+    PlayerInput player_input = 3;
+  }
+}
+
+message StartGameRequest {
+  int32 level_id = 1;
+}
+
+message PlayerInput {
+  int32 input_type = 1;
+  int64 timestamp = 2;
+}

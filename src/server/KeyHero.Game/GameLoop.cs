@@ -2,6 +2,7 @@
 using System.Text;
 using System.Threading.Channels;
 using Google.Protobuf;
+using KeyHero.Proto;
 using KeyHero.Server;
 
 namespace KeyHero.Game;
@@ -41,19 +42,24 @@ public class GameLoop : BackgroundService
 
     private void Process(byte[] input)
     {
-        var msg = Encoding.UTF8.GetString(input);
-        if (msg == "start")
+        var message = GameMessage.Parser.ParseFrom(input);
+        switch (message.PayloadCase)
         {
-            var level = _lobby.StartGame();
-            _sender.Broadcast("Starting level");
+            case GameMessage.PayloadOneofCase.StartGame:
+                var level = _lobby.StartGame();
+                //_sender.Broadcast("Starting level");
 
-            var messageProto = level.ToProto();
+                var messageProto = new GameMessage()
+                {
+                    LevelInfo = level.ToProto()
+                };
 
-            // Probably preallocate some message buffers and use those at some point
-            _sender.Broadcast(messageProto.ToByteArray());
+                // Probably preallocate some message buffers and use those at some point
+                _sender.Broadcast(messageProto.ToByteArray());
+                break;
+            default:
+                Console.WriteLine($"Unknown message type: {message.PayloadCase}");
+                break;
         }
-
-        Console.WriteLine($"Msg: {msg}");
-        _sender.Broadcast($"Server Received: {msg}");
     }
 }

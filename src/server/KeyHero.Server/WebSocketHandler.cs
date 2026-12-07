@@ -50,7 +50,7 @@ public class WebSocketHandler
                     break;
                 }
 
-                if (result.MessageType != WebSocketMessageType.Text)
+                if (result.MessageType != WebSocketMessageType.Binary)
                     continue;
 
                 var payload = new ReadOnlyMemory<byte>(buffer, 0, result.Count);
@@ -89,6 +89,6 @@ public class WebSocketHandler
     {
         while (await reader.WaitToReadAsync(ct))
         while (reader.TryRead(out var message))
-            await socket.SendAsync(message, WebSocketMessageType.Text, true, ct);
+            await socket.SendAsync(message, WebSocketMessageType.Binary, true, ct);
     }
 }

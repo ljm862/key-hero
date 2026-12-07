@@ -3,3 +3,4 @@ bin/
 obj/
 history.md
 *.DotSettings.user
+node_modules/

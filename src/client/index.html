@@ -12,19 +12,26 @@
 
     <input id="message" placeholder="Enter message" />
     <button onclick="sendMessage()">Send</button>
-	<button onclick="startGame()">Start</button>
+	<button id="startButton">Start</button>
 
     <pre id="output"></pre>
 
     <!-- Yeah I've no idea what I'm doing. Random html/js page. -->
+    <script type="module">
+        import protobuf from "protobufjs";
 
-    <script>
         let socket;
+
+        const root = await protobuf.load("gamemessage.proto");
+
+        const GameMessage = root.lookupType("GameMessage");
 
         function connect() {
             socket = new WebSocket(
                 "ws://localhost:5096/connect"
             );
+
+            socket.binaryType = "arraybuffer";
 
             socket.onopen = () => {
                 document.getElementById("status")
@@ -32,10 +39,16 @@
             };
 
             socket.onmessage = (event) => {
-                console.log("Server says:", event.data);
+                const bytes = new Uint8Array(event.data);
+                const message = GameMessage.decode(bytes);
 
-                document.getElementById("output")
-                    .textContent += event.data + "\n";
+                switch(message.payload){
+                    case "levelInfo":
+                        console.log("Received LevelInfo:", message.levelInfo);
+                        break;
+                    default:
+                        console.warn("Unknown message:", message);
+                }
             };
 
             socket.onclose = () => {
@@ -59,14 +72,32 @@
         }
 		
 		function startGame() {
+		
 			if (socket.readyState !== WebSocket.OPEN) {
 				return;
 			}
+
+            const message = {
+                startGame: {
+                    levelId: 1
+                }
+            };
 			
-			socket.send("start");
+            const buffer = GameMessage.encode(message).finish();
+			console.log("Outgoing protobuf bytes:",
+    Array.from(buffer).map(b => b.toString(16).padStart(2, "0"))
+);
+            socket.send(buffer);
+			console.log("Here");
 		}
 
+        document.getElementById("startButton").addEventListener("click", () => {
+        console.log("Start button clicked!");
+        startGame();
+    });
+
         connect();
+
     </script>
 
 </body>

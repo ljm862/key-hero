@@ -1,0 +1,15 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "KeyHero.Proto";
+
+message Note {
+  int32 time = 1;
+  int32 note_type = 2;
+}
+
+message LevelInfo {
+  int32 level_id = 1;
+  string level_name = 2;
+  int32 length = 3;
+  repeated Note notes = 4;
+}

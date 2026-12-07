@@ -11,7 +11,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <Protobuf Include="Protos/level.proto" GrpcServices="None" />
+    <Protobuf Include="Protos\*.proto" ProtoRoot="Protos" GrpcServices="None" />
   </ItemGroup>
 
   <ItemGroup>
